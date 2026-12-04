@@ -250,6 +250,10 @@ html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--i
 .ped-cat{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);padding:12px 0 4px;}
 .ped-val{width:28px;text-align:center;font-size:14px;font-weight:700;color:var(--ink);}
 .ped-val.hi{color:var(--red);}
+.ped-val-input{width:40px;text-align:center;font-size:14px;font-weight:700;color:var(--ink);border:none;background:transparent;font-family:var(--font);-moz-appearance:textfield;}
+.ped-val-input::-webkit-outer-spin-button,.ped-val-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ped-val-input.hi{color:var(--red);}
+.ped-val-input:focus{outline:none;background:var(--surface2);border-radius:6px;}
 
 .box-toggle{flex-shrink:0;margin-left:6px;background:var(--surface2);border:none;border-radius:6px;padding:0;width:46px;height:30px;font-family:var(--font);font-size:11px;font-weight:700;color:var(--gray);cursor:pointer;transition:all .15s;text-align:center;}.unit-lbl{flex-shrink:0;margin-left:6px;width:46px;text-align:center;font-size:11px;font-weight:700;color:var(--gray-light);}
 .box-toggle.caja{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red);}
@@ -807,7 +811,15 @@ function chPed(id,d){
   if(!S.ped[id])S.ped[id]={q:0,modo:'u'};
   S.ped[id].q=Math.max(0,S.ped[id].q+d);
   const el=document.getElementById('pq-'+id);
-  if(el){el.textContent=S.ped[id].q;el.className='ped-val'+(S.ped[id].q>0?' hi':'');}
+  if(el){el.value=S.ped[id].q;el.className='ped-val-input'+(S.ped[id].q>0?' hi':'');}
+  saveS();
+}
+function setPed(id,val){
+  if(!S.ped[id])S.ped[id]={q:0,modo:'u'};
+  S.ped[id].q=Math.max(0,parseInt(val)||0);
+  const el=document.getElementById('pq-'+id);
+  if(el){el.value=S.ped[id].q;el.className='ped-val-input'+(S.ped[id].q>0?' hi':'');}
+  saveS();
 }
 function togPedModo(id){
   if(!S.ped[id])S.ped[id]={q:0,modo:'u'};
@@ -816,7 +828,7 @@ function togPedModo(id){
   if(btn){
     const isCaja=S.ped[id].modo==='c';
     const p=PRODS.find(x=>x.id===id);
-    btn.textContent=isCaja?'CAJA':(p&&p.unit==='sixpack'?'Sixpack':'UNID');
+    btn.textContent=isCaja?'CAJA':(p&&p.unit==='sixpack'?'SIXPK':'UNID');
     btn.classList.toggle('caja',isCaja);
   }
 }
@@ -850,10 +862,8 @@ function renderPedList(cat){
     const ps=S.ped[p.id]||{q:0,modo:'u'};
     const isCaja=ps.modo==='c';
     const isBebida=p.cat==='Bebidas';
-    const fixedLbl=p.unit==='sixpack'?'Sixpack':'UNID';
-    const rightEl=isBebida
-      ?`<span class="unit-lbl">${fixedLbl}</span>`
-      :`<button class="box-toggle${isCaja?' caja':''}" id="pbt-${p.id}" onclick="togPedModo('${p.id}')">${isCaja?'CAJA':'UNID'}</button>`;
+    const modoLbl=ps.modo==='c'?'CAJA':(p.unit==='sixpack'?'SIXPK':'UNID');
+    const rightEl=`<button class="box-toggle${ps.modo==='c'?' caja':''}" id="pbt-${p.id}" onclick="togPedModo('${p.id}')">${modoLbl}</button>`;
     const row=document.createElement('div');row.className='prow';
     row.innerHTML=`
       <div class="prow-info">
@@ -862,7 +872,7 @@ function renderPedList(cat){
       </div>
       <div class="stepper">
         <button class="stbtn" onclick="chPed('${p.id}',-1)">−</button>
-        <span class="ped-val${ps.q>0?' hi':''}" id="pq-${p.id}">${ps.q}</span>
+        <input class="ped-val-input${ps.q>0?' hi':''}" id="pq-${p.id}" type="number" inputmode="numeric" min="0" value="${ps.q}" onchange="setPed('${p.id}',this.value)" onfocus="this.select()">
         <button class="stbtn" onclick="chPed('${p.id}',1)">+</button>
       </div>
       ${rightEl}`;
