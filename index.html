@@ -34,7 +34,7 @@ html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--i
 .screen{display:none;flex-direction:column;height:100dvh;overflow:hidden;}
 .screen.active{display:flex;}
 @keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-.screen.active{animation:fu 0.24s var(--ease);}
+/* animacion desactivada - causaba blur iOS */
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;}
 
 /* TOPBAR */
